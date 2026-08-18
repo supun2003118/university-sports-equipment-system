@@ -479,12 +479,12 @@ $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Staff Member");
             <span>Dashboard</span>
         </a>
 
-        <a class="nav-link" href="../staff/find_student.php">
+        <a class="nav-link" href="../admin/student/find_student.php">
             <span class="nav-icon">🔎</span>
             <span>Find Student</span>
         </a>
 
-        <a class="nav-link" href="#">
+        <a class="nav-link" href="../staff/borrowings.php">
             <span class="nav-icon">📦</span>
             <span>Borrow Equipment</span>
         </a>
@@ -592,7 +592,7 @@ $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Staff Member");
 
                 <div class="actions">
 
-                    <a class="action-card" href="#">
+                    <a class="action-card" href="../admin/student/find_student.php">
                         <div class="action-icon">🔎</div>
                         <h4>Find Student</h4>
                         <p>Search a student using registration number or student ID.</p>

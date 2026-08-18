@@ -35,11 +35,21 @@ $borrowing_id = $_GET["id"] ?? "";
     The equipment has been successfully issued to the student.
 </p>
 
-<a href="find_student.php">Borrow Another Equipment</a>
+<a href="find_student.php">
+    Borrow Another Equipment
+</a>
 
 <br><br>
 
-<a href="dashboard.php">Back to Dashboard</a>
+<a href="borrowings.php">
+    View Borrowing Records
+</a>
+
+<br><br>
+
+<a href="dashboard.php">
+    Back to Dashboard
+</a>
 
 </body>
 

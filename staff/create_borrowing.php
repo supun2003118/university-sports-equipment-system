@@ -19,7 +19,11 @@ $student_id = (int) $_GET["student_id"];
 $message = "";
 
 /* Get student */
-$sql = "SELECT * FROM students WHERE student_id = ? LIMIT 1";
+$sql = "SELECT *
+        FROM students
+        WHERE student_id = ?
+        LIMIT 1";
+
 $stmt = $conn->prepare($sql);
 $stmt->bind_param("i", $student_id);
 $stmt->execute();
@@ -46,7 +50,7 @@ $equipment_sql = "SELECT
 
 $equipment_result = $conn->query($equipment_sql);
 
-/* Borrow */
+/* Save borrowing */
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     $equipment_id = (int) $_POST["equipment_id"];
@@ -63,7 +67,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $message = "Please fill all required fields.";
     } else {
 
-        /* Get selected equipment */
+        /* Check equipment */
         $sql = "SELECT *
                 FROM equipment
                 WHERE equipment_id = ?
@@ -91,15 +95,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             } else {
 
-                /*
-                 * Transaction starts here.
-                 * Both borrowing and inventory update must succeed.
-                 */
                 $conn->begin_transaction();
 
                 try {
 
-                    /* Insert borrowing */
+                    /* 1. Create borrowing */
                     $sql = "INSERT INTO borrowings
                             (
                                 student_id,
@@ -123,7 +123,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                     $borrowing_id = $conn->insert_id;
 
-                    /* Insert borrowing detail */
+                    /* 2. Create borrowing detail */
                     $sql = "INSERT INTO borrowing_details
                             (
                                 borrowing_id,
@@ -147,7 +147,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                     $stmt->execute();
 
-                    /* Reduce available quantity */
+                    /* 3. Reduce available quantity */
                     $sql = "UPDATE equipment
                             SET available_quantity =
                                 available_quantity - ?
@@ -293,17 +293,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             <?php while ($equipment = $equipment_result->fetch_assoc()) { ?>
 
-                <option
-                    value="<?php echo $equipment["equipment_id"]; ?>"
-                >
+                <option value="<?php echo $equipment["equipment_id"]; ?>">
+
                     <?php
                     echo htmlspecialchars(
                         $equipment["equipment_name"]
                     );
                     ?>
+
                     -
                     Available:
                     <?php echo $equipment["available_quantity"]; ?>
+
                 </option>
 
             <?php } ?>
@@ -331,7 +332,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         <select name="condition_borrowed" required>
 
-            <option value="">-- Select Condition --</option>
+            <option value="">
+                -- Select Condition --
+            </option>
+
             <option value="Good">Good</option>
             <option value="Fair">Fair</option>
             <option value="Poor">Poor</option>
@@ -346,7 +350,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     <br>
 
-    <a href="find_student.php">
+    <a href="../admin/student/find_student.php">
         ← Back to Student Search
     </a>
 

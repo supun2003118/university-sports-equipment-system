@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once " ../../config/db.php";
+require_once(__DIR__ . '/../../config/db.php');
 
 if (
     !isset($_SESSION["user_id"]) ||
@@ -165,7 +165,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             <a
                 class="borrow-btn"
-                href="create_borrowing.php?student_id=<?php echo $student["student_id"]; ?>"
+                href="../../staff/create_borrowing.php?student_id=<?php echo $student["student_id"]; ?>"
             >
                 Borrow Equipment
             </a>
@@ -176,7 +176,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     <br>
 
-    <a href="dashboard.php">← Back to Dashboard</a>
+    <a href="../../admin/dashboard.php">← Back to Dashboard</a>
 
 </div>
 

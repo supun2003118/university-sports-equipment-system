@@ -32,7 +32,7 @@ if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "admin") {
             top: 0;
             width: 240px;
             height: 100vh;
-            background: #1f2937;
+            background: #090c2d;
             padding: 25px 15px;
         }
 
@@ -117,14 +117,14 @@ if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "admin") {
     <h2>Sports System</h2>
 
     <a href="dashboard.php">Dashboard</a>
-    <a href="student/students.php">Students</a>
-    <a href="equipment/equipment.php">Equipment</a>
-    <a href="category/categories.php">Categories</a>
-    <a href="borrowings.php">Borrowings</a>
-    <a href="lost_items.php">Lost Items</a>
-    <a href="reports.php">Reports</a>
+    <a href="../admin/student/students.php">Students</a>
+    <a href="../admin/equipment/equipment.php">Equipment</a>
+    <a href="../admin/category/categories.php">Categories</a>
+    <a href="/staff/borrowings.php">Borrowings</a>
+    <a href="#">Lost Items</a>
+    <a href="#">Reports</a>
     <a href="../logout.php">Logout</a>
-
+    
 </div>
 
 <div class="main">
