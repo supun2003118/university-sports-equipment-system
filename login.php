@@ -51,29 +51,185 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Sports Equipment Login</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Sports Equipment System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #1f2937;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 420px;
+            padding: 32px 28px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+        }
+
+        .brand-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .brand-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: #2563eb;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            margin: 0 auto 15px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        .brand-header h2 {
+            font-size: 20px;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+
+        .brand-header p {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .btn-login {
+            width: 100%;
+            background: #2563eb;
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s ease;
+            margin-top: 8px;
+        }
+
+        .btn-login:hover {
+            background: #1d4ed8;
+        }
+
+        .message {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .footer {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 11px;
+            color: #94a3b8;
+        }
+    </style>
 </head>
+
 <body>
 
-<h2>University Sports Equipment System</h2>
+<div class="login-card">
 
-<form method="POST">
+    <div class="brand-header">
+        <div class="brand-icon">🏅</div>
+        <h2>Sports Equipment System</h2>
+        <p>Please enter your credentials to sign in</p>
+    </div>
 
-    <label>Username:</label><br>
-    <input type="text" name="username" required>
-    <br><br>
+    <?php if ($message !== "") { ?>
+        <div class="message">
+            ⚠️ <?php echo htmlspecialchars($message); ?>
+        </div>
+    <?php } ?>
 
-    <label>Password:</label><br>
-    <input type="password" name="password" required>
-    <br><br>
+    <form method="POST">
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input 
+                type="text" 
+                id="username" 
+                name="username" 
+                placeholder="Enter your username" 
+                required
+            >
+        </div>
 
-    <button type="submit">Login</button>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input 
+                type="password" 
+                id="password" 
+                name="password" 
+                placeholder="Enter your password" 
+                required
+            >
+        </div>
 
-</form>
+        <button type="submit" class="btn-login">Sign In</button>
+    </form>
 
-<p><?php echo htmlspecialchars($message); ?></p>
+    <div class="footer">
+        University Sports Equipment Management System
+    </div>
+
+</div>
 
 </body>
 </html>
