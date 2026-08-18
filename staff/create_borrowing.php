@@ -723,7 +723,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     <button type="submit" class="btn">
                         <span>✅</span> Confirm Borrowing
                     </button>
-                    <a href="find_student.php" class="btn btn-secondary">
+                    <a href="../admin/student/find_student.php" class="btn btn-secondary">
                         ← Back to Search
                     </a>
                 </div>

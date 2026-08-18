@@ -415,7 +415,7 @@ $result = $conn->query($sql);
             <span>Borrowings</span>
         </a>
 
-        <a class="nav-link" href="add_borrowing.php">
+        <a class="nav-link" href="../admin/student/find_student.php">
             <span class="nav-icon">➕</span>
             <span>Issue Equipment</span>
         </a>
@@ -458,7 +458,7 @@ $result = $conn->query($sql);
         <section class="panel">
             <div class="panel-header">
                 <h3>All Borrowing History</h3>
-                <a class="btn-add" href="add_borrowing.php">
+                <a class="btn-add" href="../admin/student/find_student.php">
                     <span>➕</span> Issue New Equipment
                 </a>
             </div>

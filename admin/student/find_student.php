@@ -4,7 +4,7 @@ require_once(__DIR__ . '/../../config/db.php');
 
 if (
     !isset($_SESSION["user_id"]) ||
-    $_SESSION["role"] !== "counter_staff"
+    ($_SESSION["role"] !== "admin" && $_SESSION["role"] !== "counter_staff")
 ) {
     header("Location: ../../login.php");
     exit;

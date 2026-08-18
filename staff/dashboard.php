@@ -494,12 +494,12 @@ $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Staff Member");
             <span>Borrow Equipment</span>
         </a>
 
-        <a class="nav-link" href="#">
+        <a class="nav-link" href="return_equipment.php">
             <span class="nav-icon">↩️</span>
             <span>Return Equipment</span>
         </a>
 
-        <a class="nav-link" href="#">
+        <a class="nav-link" href="lost_items.php">
             <span class="nav-icon">⚠️</span>
             <span>Lost / Damaged</span>
         </a>
