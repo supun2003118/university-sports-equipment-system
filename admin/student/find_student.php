@@ -176,7 +176,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     <br>
 
-    <a href="../../admin/dashboard.php">← Back to Dashboard</a>
+    <a href="../../staff/dashboard.php">← Back to Dashboard</a>
 
 </div>
 

@@ -484,7 +484,12 @@ $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Staff Member");
             <span>Find Student</span>
         </a>
 
-        <a class="nav-link" href="../staff/borrowings.php">
+        <a class="nav-link" href="../admin/student/add_student.php">
+            <span class="nav-icon">➕</span>
+            <span>Add Student</span>
+        </a>
+
+        <a class="nav-link" href="../admin/student/find_student.php">
             <span class="nav-icon">📦</span>
             <span>Borrow Equipment</span>
         </a>
@@ -598,7 +603,15 @@ $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Staff Member");
                         <p>Search a student using registration number or student ID.</p>
                     </a>
 
-                    <a class="action-card" href="#">
+                    <a class="action-card" href="../admin/student/add_student.php">
+                        <div class="action-icon">➕</div>
+                        <h4>Add Student</h4>
+                        <p>Register a new student to the sports equipment system.</p>
+                    </a>
+
+                    
+
+                    <a class="action-card" href="../admin/student/find_student.php">
                         <div class="action-icon">📦</div>
                         <h4>Borrow Equipment</h4>
                         <p>Select equipment, enter quantity, and create a borrowing record.</p>
