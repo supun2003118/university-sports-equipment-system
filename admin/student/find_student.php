@@ -401,27 +401,27 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <span>Dashboard</span>
         </a>
 
-        <a class="nav-link active" href="find_student.php">
+        <a class="nav-link active" href="../../staff/find_student.php">
             <span class="nav-icon">🔎</span>
             <span>Find Student</span>
         </a>
 
-        <a class="nav-link" href="add_student.php">
+        <a class="nav-link" href="../student/add_student.php">
             <span class="nav-icon">➕</span>
             <span>Add Student</span>
         </a>
 
-        <a class="nav-link" href="find_student.php">
+        <a class="nav-link" href="../../staff/borrowing_details.php">
             <span class="nav-icon">📦</span>
             <span>Borrow Equipment</span>
         </a>
 
-        <a class="nav-link" href="#">
+        <a class="nav-link" href="../../staff/return_equipment.php">
             <span class="nav-icon">↩️</span>
             <span>Return Equipment</span>
         </a>
 
-        <a class="nav-link" href="#">
+        <a class="nav-link" href="../../staff/lost_items.php">
             <span class="nav-icon">⚠️</span>
             <span>Lost / Damaged</span>
         </a>

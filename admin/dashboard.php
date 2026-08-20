@@ -401,15 +401,11 @@ $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Admin User");
             <span>Borrowings</span>
         </a>
 
-        <a class="nav-link" href="#">
+        <a class="nav-link" href="../staff/lost_items.php">
             <span class="nav-icon">⚠️</span>
             <span>Lost Items</span>
         </a>
 
-        <a class="nav-link" href="#">
-            <span class="nav-icon">📈</span>
-            <span>Reports</span>
-        </a>
 
         <div class="menu-title" style="margin-top: 18px;">Account</div>
 
