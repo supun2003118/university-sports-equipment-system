@@ -454,7 +454,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         type="text"
                         id="registration_no"
                         name="registration_no"
-                        placeholder="e.g. ST/2024/001"
+                        placeholder="e.g. ITT/2023/082"
                         required
                     >
                 </div>
@@ -465,7 +465,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         type="text"
                         id="student_name"
                         name="student_name"
-                        placeholder="e.g. Kasun Perera"
+                        placeholder="e.g. Supun Aberathne"
                         required
                     >
                 </div>
@@ -476,7 +476,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         type="text"
                         id="faculty"
                         name="faculty"
-                        placeholder="e.g. Faculty of Applied Sciences"
+                        placeholder="e.g. Faculty of Technology"
                         required
                     >
                 </div>

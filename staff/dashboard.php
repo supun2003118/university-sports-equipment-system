@@ -556,7 +556,7 @@ $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Staff Member");
             <div class="stat-card">
                 <div>
                     <p>Today's Borrowings</p>
-                    <h3>24</h3>
+                    <h3>0</h3>
                 </div>
                 <div class="stat-icon">📦</div>
             </div>
@@ -564,7 +564,7 @@ $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Staff Member");
             <div class="stat-card">
                 <div>
                     <p>Today's Returns</p>
-                    <h3>18</h3>
+                    <h3>0</h3>
                 </div>
                 <div class="stat-icon">↩️</div>
             </div>
@@ -572,7 +572,7 @@ $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Staff Member");
             <div class="stat-card">
                 <div>
                     <p>Active Borrowings</p>
-                    <h3>31</h3>
+                    <h3>0</h3>
                 </div>
                 <div class="stat-icon">🏃</div>
             </div>
@@ -580,7 +580,7 @@ $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Staff Member");
             <div class="stat-card">
                 <div>
                     <p>Issues Reported</p>
-                    <h3>03</h3>
+                    <h3>0</h3>
                 </div>
                 <div class="stat-icon">⚠️</div>
             </div>
