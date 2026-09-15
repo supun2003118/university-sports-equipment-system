@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once "../config/db.php";
 
 if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "admin") {
     header("Location: ../login.php");
@@ -7,6 +8,32 @@ if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "admin") {
 }
 
 $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Admin User");
+
+/*
+|--------------------------------------------------------------------------
+| Fetch Dynamic System Metrics from Database
+|--------------------------------------------------------------------------
+*/
+
+// 1. Total Students Count
+$sql_students = "SELECT COUNT(*) AS total FROM students";
+$res_students = $conn->query($sql_students);
+$total_students = ($res_students && $row = $res_students->fetch_assoc()) ? $row['total'] : 0;
+
+// 2. Total Equipment Count
+$sql_equipment = "SELECT COUNT(*) AS total FROM equipment";
+$res_equipment = $conn->query($sql_equipment);
+$total_equipment = ($res_equipment && $row = $res_equipment->fetch_assoc()) ? $row['total'] : 0;
+
+// 3. Currently Borrowed Items Count
+$sql_borrowed = "SELECT COUNT(*) AS total FROM borrowings WHERE status IN ('Active', 'Borrowed', 'Partially_Returned')";
+$res_borrowed = $conn->query($sql_borrowed);
+$total_borrowed = ($res_borrowed && $row = $res_borrowed->fetch_assoc()) ? $row['total'] : 0;
+
+// 4. Lost / Damaged Items Count
+$sql_lost = "SELECT COUNT(*) AS total FROM loss_records WHERE status = 'Pending'";
+$res_lost = $conn->query($sql_lost);
+$total_lost = ($res_lost && $row = $res_lost->fetch_assoc()) ? $row['total'] : 0;
 ?>
 
 <!DOCTYPE html>
@@ -406,7 +433,6 @@ $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Admin User");
             <span>Lost Items</span>
         </a>
 
-
         <div class="menu-title" style="margin-top: 18px;">Account</div>
 
         <a class="nav-link logout" href="../logout.php">
@@ -459,7 +485,7 @@ $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Admin User");
             <div class="stat-card">
                 <div>
                     <p>Total Students</p>
-                    <h3>0</h3>
+                    <h3><?php echo $total_students; ?></h3>
                 </div>
                 <div class="stat-icon">👨‍🎓</div>
             </div>
@@ -467,7 +493,7 @@ $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Admin User");
             <div class="stat-card">
                 <div>
                     <p>Total Equipment</p>
-                    <h3>0</h3>
+                    <h3><?php echo $total_equipment; ?></h3>
                 </div>
                 <div class="stat-icon">⚽</div>
             </div>
@@ -475,7 +501,7 @@ $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Admin User");
             <div class="stat-card">
                 <div>
                     <p>Currently Borrowed</p>
-                    <h3>0</h3>
+                    <h3><?php echo $total_borrowed; ?></h3>
                 </div>
                 <div class="stat-icon">📋</div>
             </div>
@@ -483,7 +509,7 @@ $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Admin User");
             <div class="stat-card">
                 <div>
                     <p>Lost Items</p>
-                    <h3>0</h3>
+                    <h3><?php echo $total_lost; ?></h3>
                 </div>
                 <div class="stat-icon">⚠️</div>
             </div>
