@@ -483,7 +483,7 @@ $result = $conn->query($sql);
                             <?php while ($row = $result->fetch_assoc()) { 
                                 $status = $row["status"];
                                 $badgeClass = "badge-default";
-                                if ($status === "Borrowed") {
+                                if ($status === "Active") {
                                     $badgeClass = "badge-borrowed";
                                 } elseif ($status === "Returned") {
                                     $badgeClass = "badge-returned";

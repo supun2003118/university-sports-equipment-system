@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once "../config/csrf.php";
 require_once "../config/db.php";
 
 if (
@@ -670,6 +671,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <?php } ?>
 
             <form method="POST">
+                <?= csrf_field() ?>
                 <div class="form-grid">
                     
                     <div class="form-group full-width">
