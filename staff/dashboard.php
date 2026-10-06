@@ -7,6 +7,67 @@ if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "counter_staff") {
 }
 
 $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Staff Member");
+
+
+// Database connection
+$conn = new mysqli(
+    "localhost",
+    "root",
+    "",
+    "university_sports_equipment_db"
+);
+
+if ($conn->connect_error) {
+    die("Database connection failed: " . $conn->connect_error);
+}
+
+$conn->set_charset("utf8mb4");
+
+
+// ===============================
+// STAFF DASHBOARD COUNTS
+// ===============================
+
+// 1. Today's Borrowings
+$result = $conn->query("
+    SELECT COUNT(*) AS total
+    FROM borrowings
+    WHERE DATE(borrow_date) = CURDATE()
+");
+
+$today_borrowings = $result->fetch_assoc()['total'];
+
+
+// 2. Today's Returns
+$result = $conn->query("
+    SELECT COUNT(*) AS total
+    FROM borrowings
+    WHERE return_date IS NOT NULL
+    AND DATE(return_date) = CURDATE()
+");
+
+$today_returns = $result->fetch_assoc()['total'];
+
+
+// 3. Active Borrowings
+$result = $conn->query("
+    SELECT COUNT(*) AS total
+    FROM borrowings
+    WHERE status IN ('Active', 'Partially_Returned')
+");
+
+$active_borrowings = $result->fetch_assoc()['total'];
+
+
+// 4. Issues Reported Today
+$result = $conn->query("
+    SELECT COUNT(*) AS total
+    FROM loss_records
+    WHERE DATE(reported_date) = CURDATE()
+");
+
+$issues_reported = $result->fetch_assoc()['total'];
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -556,7 +617,7 @@ $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Staff Member");
             <div class="stat-card">
                 <div>
                     <p>Today's Borrowings</p>
-                    <h3>0</h3>
+                    <h3><?php echo $today_borrowings; ?></h3>
                 </div>
                 <div class="stat-icon">📦</div>
             </div>
@@ -564,7 +625,7 @@ $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Staff Member");
             <div class="stat-card">
                 <div>
                     <p>Today's Returns</p>
-                    <h3>0</h3>
+                    <h3><?php echo $today_returns; ?></h3>
                 </div>
                 <div class="stat-icon">↩️</div>
             </div>
@@ -572,7 +633,7 @@ $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Staff Member");
             <div class="stat-card">
                 <div>
                     <p>Active Borrowings</p>
-                    <h3>0</h3>
+                    <h3><?php echo $active_borrowings; ?></h3>
                 </div>
                 <div class="stat-icon">🏃</div>
             </div>
@@ -580,7 +641,7 @@ $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Staff Member");
             <div class="stat-card">
                 <div>
                     <p>Issues Reported</p>
-                    <h3>0</h3>
+                    <h3><?php echo $issues_reported; ?></h3>
                 </div>
                 <div class="stat-icon">⚠️</div>
             </div>
