@@ -7,6 +7,51 @@ if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "admin") {
 }
 
 $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Admin User");
+
+
+// Database connection
+$conn = new mysqli(
+    "localhost",
+    "root",
+    "",
+    "university_sports_equipment_db"
+);
+
+if ($conn->connect_error) {
+    die("Database connection failed: " . $conn->connect_error);
+}
+
+$conn->set_charset("utf8mb4");
+
+
+// Dashboard Counts
+
+// 1. Total Students
+$result = $conn->query("SELECT COUNT(*) AS total FROM students");
+$total_students = $result->fetch_assoc()['total'];
+
+
+// 2. Total Equipment
+$result = $conn->query("SELECT COUNT(*) AS total FROM equipment");
+$total_equipment = $result->fetch_assoc()['total'];
+
+
+// 3. Currently Borrowed Equipment
+$result = $conn->query("
+    SELECT COALESCE(SUM(quantity_borrowed - quantity_returned), 0) AS total
+    FROM borrowing_details
+    WHERE item_status = 'Borrowed'
+");
+$current_borrowed = $result->fetch_assoc()['total'];
+
+
+// 4. Lost Items
+$result = $conn->query("
+    SELECT COALESCE(SUM(lost_quantity), 0) AS total
+    FROM loss_records
+    WHERE status = 'Pending'
+");
+$lost_items = $result->fetch_assoc()['total'];
 ?>
 
 <!DOCTYPE html>
@@ -459,7 +504,7 @@ $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Admin User");
             <div class="stat-card">
                 <div>
                     <p>Total Students</p>
-                    <h3>0</h3>
+                    <h3><?php echo $total_students; ?></h3>
                 </div>
                 <div class="stat-icon">👨‍🎓</div>
             </div>
@@ -467,7 +512,7 @@ $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Admin User");
             <div class="stat-card">
                 <div>
                     <p>Total Equipment</p>
-                    <h3>0</h3>
+                    <h3><?php echo $total_equipment; ?></h3>
                 </div>
                 <div class="stat-icon">⚽</div>
             </div>
@@ -475,7 +520,7 @@ $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Admin User");
             <div class="stat-card">
                 <div>
                     <p>Currently Borrowed</p>
-                    <h3>0</h3>
+                    <h3><?php echo $current_borrowed; ?></h3>
                 </div>
                 <div class="stat-icon">📋</div>
             </div>
@@ -483,7 +528,7 @@ $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Admin User");
             <div class="stat-card">
                 <div>
                     <p>Lost Items</p>
-                    <h3>0</h3>
+                    <h3><?php echo $lost_items; ?></h3>
                 </div>
                 <div class="stat-icon">⚠️</div>
             </div>
