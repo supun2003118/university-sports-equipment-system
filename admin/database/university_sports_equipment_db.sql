@@ -319,3 +319,174 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+
+/*Add dummy data to the students table*/
+
+INSERT INTO students (registration_no, student_name, faculty, contact_no) VALUES
+('STU2021001', 'Amal Gunawardena',    'Faculty of Engineering',        '0711234567'),
+('STU2021002', 'Sachini Weerasinghe', 'Faculty of Science',            '0722345678'),
+('STU2021003', 'Kasun Rajapaksha',    'Faculty of Engineering',        '0733456789'),
+('STU2022004', 'Nethmi Herath',       'Faculty of Medicine',           '0744567890'),
+('STU2022005', 'Tharindu Perera',     'Faculty of Science',            '0755678901'),
+('STU2022006', 'Ishara Dissanayake',  'Faculty of Arts',               '0766789012'),
+('STU2023007', 'Piumi Karunarathne',  'Faculty of Management',         '0777890123'),
+('STU2023008', 'Dilan Madushanka',    'Faculty of Engineering',        '0788901234'),
+('STU2023009', 'Rashmi Silva',        'Faculty of Medicine',           '0799012345'),
+('STU2024010', 'Chathura Wijesinghe', 'Faculty of Applied Sciences',   '0700123456'),
+('STU2024011', 'Hasini Abeysekara',   'Faculty of Arts',               '0711239876'),
+('STU2024012', 'Nuwan Thushara',      'Faculty of Management',         '0722348765');
+
+- 3. CATEGORIES
+-- ============================================
+INSERT INTO categories (category_name) VALUES
+('Cricket'),
+('Badminton'),
+('Basketball'),
+('Volleyball'),
+('Table Tennis'),
+('Athletics'),
+('Football'),
+('Tennis');
+
+-- ============================================
+-- 4. EQUIPMENT
+-- ============================================
+INSERT INTO equipment (category_id, equipment_name, total_quantity, available_quantity, condition_status, status) VALUES
+-- Cricket (category_id = 1)
+(1, 'Cricket Bat (English Willow)', 15, 12, 'Good',      'Available'),
+(1, 'Cricket Ball (Leather)',       40, 35, 'Good',      'Available'),
+(1, 'Wicket Keeping Gloves',         6,  5, 'Good',      'Available'),
+(1, 'Batting Pads',                 12, 10, 'Good',      'Available'),
+(1, 'Cricket Helmet',                8,  7, 'Fair',      'Available'),
+
+-- Badminton (category_id = 2)
+(2, 'Badminton Racket (Yonex)',     20, 16, 'Good',      'Available'),
+(2, 'Shuttlecock (Plastic)',        60, 45, 'Good',      'Available'),
+(2, 'Badminton Net',                 5,  4, 'Good',      'Available'),
+
+-- Basketball (category_id = 3)
+(3, 'Basketball (Size 7)',          10,  8, 'Good',      'Available'),
+(3, 'Basketball (Size 6)',           8,  6, 'Good',      'Available'),
+(3, 'Basketball Pump',               3,  2, 'Good',      'Available'),
+
+-- Volleyball (category_id = 4)
+(4, 'Volleyball (Leather)',         12, 10, 'Good',      'Available'),
+(4, 'Volleyball Net',                4,  3, 'Fair',      'Available'),
+
+-- Table Tennis (category_id = 5)
+(5, 'Table Tennis Racket',          16, 14, 'Good',      'Available'),
+(5, 'Table Tennis Ball (Pack of 6)',20, 18, 'Good',      'Available'),
+(5, 'Table Tennis Net Set',          5,  4, 'Good',      'Available'),
+
+-- Athletics (category_id = 6)
+(6, 'Starting Block',                6,  5, 'Good',      'Available'),
+(6, 'Shot Put (5kg)',                4,  4, 'Good',      'Available'),
+(6, 'Discus Throw',                  3,  2, 'Fair',      'Available'),
+(6, 'Javelin (800g)',                4,  3, 'Good',      'Available'),
+
+-- Football (category_id = 7)
+(7, 'Football (Size 5)',            15, 12, 'Good',      'Available'),
+(7, 'Goalkeeper Gloves',             6,  5, 'Good',      'Available'),
+(7, 'Football Net',                  4,  3, 'Good',      'Available'),
+
+-- Tennis (category_id = 8)
+(8, 'Tennis Racket',                10,  8, 'Good',      'Available'),
+(8, 'Tennis Ball (Pack of 3)',      25, 20, 'Good',      'Available'),
+(8, 'Tennis Net',                    3,  2, 'Fair',      'Unavailable');  -- under repair
+
+-- ============================================
+-- 5. BORROWINGS
+-- ============================================
+-- issued_by references users(user_id): 3=counter1, 4=counter2, 5=counter3
+INSERT INTO borrowings (student_id, issued_by, borrow_date, due_date, return_date, status) VALUES
+-- 1: Fully returned
+(1,  3, '2025-01-10 09:15:00', '2025-01-17', '2025-01-16 14:30:00', 'Returned'),
+-- 2: Fully returned
+(2,  3, '2025-01-12 10:00:00', '2025-01-19', '2025-01-18 11:45:00', 'Returned'),
+-- 3: Active (overdue)
+(3,  4, '2025-02-01 11:30:00', '2025-02-08', NULL,                  'Active'),
+-- 4: Partially returned
+(4,  3, '2025-02-05 14:00:00', '2025-02-12', NULL,                  'Partially_Returned'),
+-- 5: Fully returned
+(5,  4, '2025-02-10 08:45:00', '2025-02-17', '2025-02-15 16:20:00', 'Returned'),
+-- 6: Active
+(6,  3, '2025-03-01 09:00:00', '2025-03-08', NULL,                  'Active'),
+-- 7: Partially returned
+(7,  5, '2025-03-03 13:20:00', '2025-03-10', NULL,                  'Partially_Returned'),
+-- 8: Active
+(8,  3, '2025-03-05 10:10:00', '2025-03-12', NULL,                  'Active'),
+-- 9: Fully returned
+(9,  4, '2025-03-07 15:00:00', '2025-03-14', '2025-03-13 09:30:00', 'Returned'),
+-- 10: Active
+(10, 3, '2025-03-10 11:00:00', '2025-03-17', NULL,                  'Active'),
+-- 11: Partially returned
+(11, 5, '2025-03-12 09:40:00', '2025-03-19', NULL,                  'Partially_Returned'),
+-- 12: Active
+(12, 4, '2025-03-15 14:15:00', '2025-03-22', NULL,                  'Active');
+
+-- ============================================
+-- 6. BORROWING DETAILS
+-- ============================================
+INSERT INTO borrowing_details 
+(borrowing_id, equipment_id, quantity_borrowed, quantity_returned, item_status, condition_borrowed, condition_returned) VALUES
+-- Borrowing 1 (Returned)
+(1, 1,  1, 1, 'Returned', 'Good', 'Good'),
+(1, 2,  2, 2, 'Returned', 'Good', 'Good'),
+
+-- Borrowing 2 (Returned)
+(2, 6,  2, 2, 'Returned', 'Good', 'Good'),
+(2, 7,  6, 6, 'Returned', 'Good', 'Good'),
+
+-- Borrowing 3 (Active - overdue)
+(3, 9,  1, 0, 'Borrowed', 'Good', NULL),
+(3, 10, 1, 0, 'Borrowed', 'Good', NULL),
+
+-- Borrowing 4 (Partially returned)
+(4, 1,  2, 1, 'Borrowed', 'Good', 'Good'),
+(4, 2,  4, 0, 'Borrowed', 'Good', NULL),
+(4, 4,  2, 2, 'Returned', 'Good', 'Good'),
+
+-- Borrowing 5 (Returned)
+(5, 11, 1, 1, 'Returned', 'Good', 'Good'),
+(5, 12, 1, 1, 'Returned', 'Good', 'Good'),
+
+-- Borrowing 6 (Active)
+(6, 13, 2, 0, 'Borrowed', 'Good', NULL),
+(6, 14, 1, 0, 'Borrowed', 'Good', NULL),
+
+-- Borrowing 7 (Partially returned)
+(7, 6,  3, 2, 'Borrowed', 'Good', 'Good'),
+(7, 7,  6, 3, 'Borrowed', 'Good', 'Good'),
+(7, 8,  1, 1, 'Returned', 'Good', 'Good'),
+
+-- Borrowing 8 (Active)
+(8, 18, 1, 0, 'Borrowed', 'Good', NULL),
+(8, 19, 1, 0, 'Borrowed', 'Fair', NULL),
+
+-- Borrowing 9 (Returned)
+(9, 21, 2, 2, 'Returned', 'Good', 'Good'),
+(9, 22, 1, 1, 'Returned', 'Good', 'Good'),
+
+-- Borrowing 10 (Active)
+(10, 15, 2, 0, 'Borrowed', 'Good', NULL),
+(10, 16, 6, 0, 'Borrowed', 'Good', NULL),
+
+-- Borrowing 11 (Partially returned)
+(11, 24, 1, 0, 'Borrowed', 'Good', NULL),
+(11, 25, 3, 0, 'Borrowed', 'Good', NULL),
+
+-- Borrowing 12 (Active)
+(12, 22, 2, 0, 'Borrowed', 'Good', NULL),
+(12, 23, 1, 0, 'Borrowed', 'Good', NULL);
+
+-- ============================================
+-- 7. LOSS RECORDS
+-- ============================================
+-- borrowing_detail_id references borrowing_details
+INSERT INTO loss_records (borrowing_detail_id, lost_quantity, reported_date, description, status) VALUES
+-- Badminton shuttlecocks lost (detail 15 from borrowing 7)
+(15, 2, '2025-03-16 10:30:00', 'Two shuttlecocks lost during practice match at indoor stadium.', 'Pending'),
+-- Cricket ball lost (detail 8 from borrowing 4)
+(8,  1, '2025-02-20 16:45:00', 'Cricket ball lost over the boundary fence during practice.',   'Resolved'),
+-- Tennis ball lost (detail 24 from borrowing 11)
+(24, 1, '2025-03-20 11:15:00', 'Tennis ball lost during evening practice session.',           'Pending');
