@@ -13,26 +13,8 @@ if (
 $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Staff User");
 $user_role = $_SESSION["role"];
 
-$sql = "SELECT
-            b.borrowing_id,
-            s.registration_no,
-            s.student_name,
-            b.borrow_date,
-            b.due_date,
-            b.return_date,
-            b.status,
-            u.full_name AS issued_by
-        FROM borrowings b
-
-        INNER JOIN students s
-            ON b.student_id = s.student_id
-
-        INNER JOIN users u
-            ON b.issued_by = u.user_id
-
-        ORDER BY b.borrowing_id DESC";
-
-$result = $conn->query($sql);
+require_once __DIR__ . "/../includes/borrowing_records.php";
+$result = getBorrowingRecords($conn);
 ?>
 
 <!DOCTYPE html>
@@ -247,6 +229,30 @@ $result = $conn->query($sql);
             background: #1d4ed8;
         }
 
+        .panel-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-download {
+            background: #0f766e;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s ease;
+        }
+
+        .btn-download:hover {
+            background: #115e59;
+        }
+
         .table-responsive {
             width: 100%;
             overflow-x: auto;
@@ -458,9 +464,14 @@ $result = $conn->query($sql);
         <section class="panel">
             <div class="panel-header">
                 <h3>All Borrowing History</h3>
-                <a class="btn-add" href="../admin/student/find_student.php">
-                    <span>➕</span> Issue New Equipment
-                </a>
+                <div class="panel-actions">
+                    <a class="btn-download" href="download_borrowings_pdf.php">
+                        Download PDF
+                    </a>
+                    <a class="btn-add" href="../admin/student/find_student.php">
+                        <span>➕</span> Issue New Equipment
+                    </a>
+                </div>
             </div>
 
             <div class="table-responsive">

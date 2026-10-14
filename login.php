@@ -1,5 +1,7 @@
 <?php
 session_start();
+
+// Include the database connection file
 require_once "config/db.php";
 
 $message = "";
