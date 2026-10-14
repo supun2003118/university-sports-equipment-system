@@ -232,11 +232,30 @@ $result = $conn->query($sql);
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
         }
 
         .panel-header h3 {
             font-size: 18px;
             color: #0f172a;
+        }
+
+        .btn-download {
+            background: #0f766e;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s ease;
+        }
+
+        .btn-download:hover {
+            background: #115e59;
         }
 
         .table-responsive {
@@ -423,6 +442,10 @@ $result = $conn->query($sql);
         <section class="panel">
             <div class="panel-header">
                 <h3>Loss Records Table</h3>
+                <a class="btn-download" href="download_lost_items_pdf.php">
+                    <span aria-hidden="true">&#128196;</span>
+                    <span>Download PDF</span>
+                </a>
             </div>
 
             <div class="table-responsive">
