@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once "../../config/csrf.php";
 require_once "../../config/db.php";
 
 if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "admin") {
@@ -40,65 +41,83 @@ $equipment = $result->fetch_assoc();
 /* Update */
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-    $equipment_name = trim($_POST["equipment_name"]);
-    $category_id = (int) $_POST["category_id"];
-    $total_quantity = (int) $_POST["total_quantity"];
-    $condition_status = trim($_POST["condition_status"]);
-    $status = $_POST["status"];
-
-    if (
-        $equipment_name === "" ||
-        $category_id <= 0 ||
-        $total_quantity < 0
-    ) {
-        $message = "Please enter valid equipment details.";
+    if (!verify_csrf_token()) {
+        $message = "Invalid or expired request. Please try again.";
     } else {
+        $equipment_name = trim($_POST["equipment_name"] ?? "");
+        $category_id = (int) ($_POST["category_id"] ?? 0);
+        $total_quantity = (int) ($_POST["total_quantity"] ?? 0);
+        $condition_status = trim($_POST["condition_status"] ?? "");
+        $status = trim($_POST["status"] ?? "");
 
-        /*
-         * Keep the currently borrowed quantity.
-         * borrowed = old total - old available
-         */
-        $borrowed_quantity =
-            $equipment["total_quantity"]
-            - $equipment["available_quantity"];
-
-        if ($total_quantity < $borrowed_quantity) {
-
-            $message =
-                "Total quantity cannot be less than currently borrowed quantity (" . $borrowed_quantity . ").";
-
+        if (
+            $equipment_name === "" ||
+            $category_id <= 0 ||
+            $total_quantity <= 0
+        ) {
+            $message = "Please enter valid equipment details.";
+        } elseif (strlen($equipment_name) < 2) {
+            $message = "Equipment name must be at least 2 characters long.";
+        } elseif (!in_array($condition_status, ["Good", "Fair", "Poor"], true)) {
+            $message = "Please select a valid condition status.";
+        } elseif (!in_array($status, ["Available", "Unavailable"], true)) {
+            $message = "Please select a valid equipment status.";
         } else {
+            /*
+             * Keep the currently borrowed quantity.
+             * borrowed = old total - old available
+             */
+            $borrowed_quantity =
+                $equipment["total_quantity"]
+                - $equipment["available_quantity"];
 
-            $available_quantity =
-                $total_quantity - $borrowed_quantity;
+            if ($total_quantity < $borrowed_quantity) {
 
-            $sql = "UPDATE equipment
-                    SET category_id = ?,
-                        equipment_name = ?,
-                        total_quantity = ?,
-                        available_quantity = ?,
-                        condition_status = ?,
-                        status = ?
-                    WHERE equipment_id = ?";
+                $message =
+                    "Total quantity cannot be less than currently borrowed quantity (" . $borrowed_quantity . ").";
 
-            $stmt = $conn->prepare($sql);
-
-            $stmt->bind_param(
-                "isiissi",
-                $category_id,
-                $equipment_name,
-                $total_quantity,
-                $available_quantity,
-                $condition_status,
-                $status,
-                $id
-            );
-
-            if ($stmt->execute()) {
-                header("Location: equipment.php");
-                exit;
             } else {
-                $message = "Could not update equipment.";
+                $duplicateSql = "SELECT equipment_id FROM equipment WHERE LOWER(TRIM(equipment_name)) = LOWER(?) AND equipment_id != ? LIMIT 1";
+                $duplicateStmt = $conn->prepare($duplicateSql);
+                $duplicateStmt->bind_param("si", $equipment_name, $id);
+                $duplicateStmt->execute();
+                $duplicateResult = $duplicateStmt->get_result();
+
+                if ($duplicateResult->num_rows > 0) {
+                    $message = "Another equipment item with this name already exists.";
+                } else {
+                    $available_quantity =
+                        $total_quantity - $borrowed_quantity;
+
+                    $sql = "UPDATE equipment
+                            SET category_id = ?,
+                                equipment_name = ?,
+                                total_quantity = ?,
+                                available_quantity = ?,
+                                condition_status = ?,
+                                status = ?
+                            WHERE equipment_id = ?";
+
+                    $stmt = $conn->prepare($sql);
+
+                    $stmt->bind_param(
+                        "isiissi",
+                        $category_id,
+                        $equipment_name,
+                        $total_quantity,
+                        $available_quantity,
+                        $condition_status,
+                        $status,
+                        $id
+                    );
+
+                    if ($stmt->execute()) {
+                        header("Location: equipment.php");
+                        exit;
+                    } else {
+                        $message = "Could not update equipment.";
+                    }
+                }
             }
         }
     }
@@ -519,6 +538,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <?php } ?>
 
             <form method="POST">
+                <?= csrf_field() ?>
                 <div class="form-group">
                     <label for="equipment_name">Equipment Name <span>*</span></label>
                     <input

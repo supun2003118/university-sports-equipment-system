@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once "../../config/csrf.php";
 require_once "../../config/db.php";
 
 if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "admin") {
@@ -32,24 +33,28 @@ $category = $result->fetch_assoc();
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-    $category_name = trim($_POST["category_name"]);
-
-    if ($category_name === "") {
-        $message = "Please enter a category name.";
+    if (!verify_csrf_token()) {
+        $message = "Invalid or expired request. Please try again.";
     } else {
+        $category_name = trim($_POST["category_name"]);
 
-        $sql = "UPDATE categories
-                SET category_name = ?
-                WHERE category_id = ?";
-
-        $stmt = $conn->prepare($sql);
-        $stmt->bind_param("si", $category_name, $id);
-
-        if ($stmt->execute()) {
-            header("Location: categories.php");
-            exit;
+        if ($category_name === "") {
+            $message = "Please enter a category name.";
         } else {
-            $message = "Could not update category.";
+
+            $sql = "UPDATE categories
+                    SET category_name = ?
+                    WHERE category_id = ?";
+
+            $stmt = $conn->prepare($sql);
+            $stmt->bind_param("si", $category_name, $id);
+
+            if ($stmt->execute()) {
+                header("Location: categories.php");
+                exit;
+            } else {
+                $message = "Could not update category.";
+            }
         }
     }
 }
@@ -464,6 +469,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <?php } ?>
 
             <form method="POST">
+                <?= csrf_field() ?>
                 <div class="form-group">
                     <label for="category_name">Category Name <span>*</span></label>
                     <input

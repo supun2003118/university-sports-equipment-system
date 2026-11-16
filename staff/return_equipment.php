@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once "../config/csrf.php";
 require_once "../config/db.php";
 
 if (
@@ -19,42 +20,46 @@ $message = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-    $registration_no = trim($_POST["registration_no"]);
-
-    if ($registration_no === "") {
-
-        $message = "Please enter a registration number.";
-
+    if (!verify_csrf_token()) {
+        $message = "Invalid or expired request. Please try again.";
     } else {
+        $registration_no = trim($_POST["registration_no"]);
 
-        $sql = "SELECT
-                    b.borrowing_id,
-                    b.borrow_date,
-                    b.due_date,
-                    b.status,
-                    s.student_id,
-                    s.registration_no,
-                    s.student_name,
-                    s.faculty
-                FROM borrowings b
-                INNER JOIN students s
-                    ON b.student_id = s.student_id
-                WHERE s.registration_no = ?
-                AND b.status <> 'Returned'
-                ORDER BY b.borrowing_id DESC";
+        if ($registration_no === "") {
 
-        $stmt = $conn->prepare($sql);
-        $stmt->bind_param("s", $registration_no);
-        $stmt->execute();
+            $message = "Please enter a registration number.";
 
-        $result = $stmt->get_result();
+        } else {
 
-        while ($row = $result->fetch_assoc()) {
-            $borrowings[] = $row;
-        }
+            $sql = "SELECT
+                        b.borrowing_id,
+                        b.borrow_date,
+                        b.due_date,
+                        b.status,
+                        s.student_id,
+                        s.registration_no,
+                        s.student_name,
+                        s.faculty
+                    FROM borrowings b
+                    INNER JOIN students s
+                        ON b.student_id = s.student_id
+                    WHERE s.registration_no = ?
+                    AND b.status <> 'Returned'
+                    ORDER BY b.borrowing_id DESC";
 
-        if (empty($borrowings)) {
-            $message = "No active borrowing record found for this student.";
+            $stmt = $conn->prepare($sql);
+            $stmt->bind_param("s", $registration_no);
+            $stmt->execute();
+
+            $result = $stmt->get_result();
+
+            while ($row = $result->fetch_assoc()) {
+                $borrowings[] = $row;
+            }
+
+            if (empty($borrowings)) {
+                $message = "No active borrowing record found for this student.";
+            }
         }
     }
 }
@@ -521,6 +526,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             </div>
 
             <form method="POST">
+                <?= csrf_field() ?>
                 <label for="registration_no">Student Registration Number</label>
                 <div class="search-box">
                     <input

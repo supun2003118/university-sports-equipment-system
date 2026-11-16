@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once "../../config/csrf.php";
 require_once "../../config/db.php";
 
 if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "admin") {
@@ -12,22 +13,26 @@ $message = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-    $category_name = trim($_POST["category_name"]);
-
-    if ($category_name === "") {
-        $message = "Please enter a category name.";
+    if (!verify_csrf_token()) {
+        $message = "Invalid or expired request. Please try again.";
     } else {
+        $category_name = trim($_POST["category_name"]);
 
-        $sql = "INSERT INTO categories (category_name) VALUES (?)";
-
-        $stmt = $conn->prepare($sql);
-        $stmt->bind_param("s", $category_name);
-
-        if ($stmt->execute()) {
-            header("Location: categories.php");
-            exit;
+        if ($category_name === "") {
+            $message = "Please enter a category name.";
         } else {
-            $message = "Category already exists or an error occurred.";
+
+            $sql = "INSERT INTO categories (category_name) VALUES (?)";
+
+            $stmt = $conn->prepare($sql);
+            $stmt->bind_param("s", $category_name);
+
+            if ($stmt->execute()) {
+                header("Location: categories.php");
+                exit;
+            } else {
+                $message = "Category already exists or an error occurred.";
+            }
         }
     }
 }
@@ -443,6 +448,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <?php } ?>
 
             <form method="POST">
+                <?= csrf_field() ?>
                 <label for="category_name">Category Name</label>
                 <input 
                     type="text" 

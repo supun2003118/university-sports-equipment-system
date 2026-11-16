@@ -1,5 +1,14 @@
 <?php
+ini_set("session.use_strict_mode", "1");
+ini_set("session.cookie_httponly", "1");
+ini_set("session.cookie_samesite", "Lax");
+
+if (!empty($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off") {
+    ini_set("session.cookie_secure", "1");
+}
+
 session_start();
+require_once "config/csrf.php";
 
 // Include the database connection file
 require_once "config/db.php";
@@ -8,46 +17,73 @@ $message = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-    $username = trim($_POST["username"]);
-    $password = $_POST["password"];
+    if (!verify_csrf_token()) {
+        $message = "Invalid or expired request. Please try again.";
+    } else {
+        $username = trim($_POST["username"] ?? "");
+        $password = $_POST["password"] ?? "";
 
-    $sql = "SELECT * FROM users 
-            WHERE username = ? AND status = 'active' 
-            LIMIT 1";
+        $sql = "SELECT * FROM users 
+                WHERE username = ? AND status = 'active' 
+                LIMIT 1";
 
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param("s", $username);
-    $stmt->execute();
+        $stmt = $conn->prepare($sql);
+        $stmt->bind_param("s", $username);
+        $stmt->execute();
 
-    $result = $stmt->get_result();
+        $result = $stmt->get_result();
 
-    if ($result->num_rows === 1) {
+        if ($result->num_rows === 1) {
 
-        $user = $result->fetch_assoc();
+            $user = $result->fetch_assoc();
 
-        if ($password === $user["password_hash"]) {
+            $storedPassword = (string) $user["password_hash"];
+            $passwordMatches = password_verify($password, $storedPassword);
+            $legacyPasswordMatches = !$passwordMatches && hash_equals($storedPassword, $password);
 
-            $_SESSION["user_id"] = $user["user_id"];
-            $_SESSION["username"] = $user["username"];
-            $_SESSION["role"] = $user["role"];
-            $_SESSION["full_name"] = $user["full_name"];
+            if ($passwordMatches || $legacyPasswordMatches) {
 
-            if ($user["role"] === "admin") {
-                header("Location: admin/dashboard.php");
-                exit;
-            }
+                if (!in_array($user["role"], ["admin", "counter_staff"], true)) {
+                    $message = "This account does not have an authorized role.";
+                } else {
+                    if ($legacyPasswordMatches || password_needs_rehash($storedPassword, PASSWORD_DEFAULT)) {
+                        $newPasswordHash = password_hash($password, PASSWORD_DEFAULT);
+                        $upgradeStatement = $conn->prepare(
+                            "UPDATE users SET password_hash = ? WHERE user_id = ?"
+                        );
 
-            if ($user["role"] === "counter_staff") {
-                header("Location: staff/dashboard.php");
-                exit;
+                        if ($upgradeStatement) {
+                            $upgradeStatement->bind_param("si", $newPasswordHash, $user["user_id"]);
+                            $upgradeStatement->execute();
+                            $upgradeStatement->close();
+                        }
+                    }
+
+                    session_regenerate_id(true);
+
+                    $_SESSION["user_id"] = $user["user_id"];
+                    $_SESSION["username"] = $user["username"];
+                    $_SESSION["role"] = $user["role"];
+                    $_SESSION["full_name"] = $user["full_name"];
+
+                    if ($user["role"] === "admin") {
+                        header("Location: admin/dashboard.php");
+                        exit;
+                    }
+
+                    if ($user["role"] === "counter_staff") {
+                        header("Location: staff/dashboard.php");
+                        exit;
+                    }
+                }
+
+            } else {
+                $message = "Invalid password.";
             }
 
         } else {
-            $message = "Invalid password.";
+            $message = "Invalid username.";
         }
-
-    } else {
-        $message = "Invalid username.";
     }
 }
 ?>
@@ -202,6 +238,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <?php } ?>
 
     <form method="POST">
+        <?= csrf_field() ?>
         <div class="form-group">
             <label for="username">Username</label>
             <input 

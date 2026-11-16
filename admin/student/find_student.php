@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once(__DIR__ . '/../../config/csrf.php');
 require_once(__DIR__ . '/../../config/db.php');
 
 if (
@@ -16,32 +17,36 @@ $message = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-    $registration_no = trim($_POST["registration_no"]);
-
-    if ($registration_no === "") {
-        $message = "Please enter a registration number.";
+    if (!verify_csrf_token()) {
+        $message = "Invalid or expired request. Please try again.";
     } else {
+        $registration_no = trim($_POST["registration_no"]);
 
-        $sql = "SELECT
-                    student_id,
-                    registration_no,
-                    student_name,
-                    faculty,
-                    contact_no
-                FROM students
-                WHERE registration_no = ?
-                LIMIT 1";
-
-        $stmt = $conn->prepare($sql);
-        $stmt->bind_param("s", $registration_no);
-        $stmt->execute();
-
-        $result = $stmt->get_result();
-
-        if ($result->num_rows === 1) {
-            $student = $result->fetch_assoc();
+        if ($registration_no === "") {
+            $message = "Please enter a registration number.";
         } else {
-            $message = "Student not found.";
+
+            $sql = "SELECT
+                        student_id,
+                        registration_no,
+                        student_name,
+                        faculty,
+                        contact_no
+                    FROM students
+                    WHERE registration_no = ?
+                    LIMIT 1";
+
+            $stmt = $conn->prepare($sql);
+            $stmt->bind_param("s", $registration_no);
+            $stmt->execute();
+
+            $result = $stmt->get_result();
+
+            if ($result->num_rows === 1) {
+                $student = $result->fetch_assoc();
+            } else {
+                $message = "Student not found.";
+            }
         }
     }
 }

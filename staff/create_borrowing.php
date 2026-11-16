@@ -56,134 +56,139 @@ $equipment_result = $conn->query($equipment_sql);
 /* Save borrowing */
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-    $equipment_id = (int) $_POST["equipment_id"];
-    $quantity = (int) $_POST["quantity"];
-    $due_date = $_POST["due_date"];
-    $condition_borrowed = trim($_POST["condition_borrowed"]);
-
-    if (
-        $equipment_id <= 0 ||
-        $quantity <= 0 ||
-        $due_date === "" ||
-        $condition_borrowed === ""
-    ) {
-        $message = "Please fill all required fields.";
+    if (!verify_csrf_token()) {
+        $message = "Invalid or expired request. Please try again.";
     } else {
+        $equipment_id = (int) ($_POST["equipment_id"] ?? 0);
+        $quantity = (int) ($_POST["quantity"] ?? 0);
+        $due_date = trim($_POST["due_date"] ?? "");
+        $condition_borrowed = trim($_POST["condition_borrowed"] ?? "");
 
-        /* Check equipment */
-        $sql = "SELECT *
-                FROM equipment
-                WHERE equipment_id = ?
-                AND available_quantity > 0
-                AND status = 'Available'
-                LIMIT 1";
-
-        $stmt = $conn->prepare($sql);
-        $stmt->bind_param("i", $equipment_id);
-        $stmt->execute();
-
-        $equipment_result_check = $stmt->get_result();
-
-        if ($equipment_result_check->num_rows !== 1) {
-
-            $message = "Selected equipment is not available.";
-
+        if (
+            $equipment_id <= 0 ||
+            $quantity <= 0 ||
+            $due_date === "" ||
+            $condition_borrowed === ""
+        ) {
+            $message = "Please fill all required fields.";
+        } elseif (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $due_date)) {
+            $message = "Please enter a valid due date.";
+        } elseif (!in_array($condition_borrowed, ["Good", "Fair", "Poor"], true)) {
+            $message = "Please select a valid condition for the borrowed equipment.";
         } else {
+            $today = new DateTime('today');
+            $due = new DateTime($due_date);
 
-            $equipment = $equipment_result_check->fetch_assoc();
-
-            if ($quantity > $equipment["available_quantity"]) {
-
-                $message = "Requested quantity is greater than available quantity.";
-
+            if ($due < $today) {
+                $message = "Due date cannot be earlier than today.";
             } else {
+                /* Check equipment */
+                $sql = "SELECT *
+                        FROM equipment
+                        WHERE equipment_id = ?
+                        AND available_quantity > 0
+                        AND status = 'Available'
+                        LIMIT 1";
 
-                $conn->begin_transaction();
+                $stmt = $conn->prepare($sql);
+                $stmt->bind_param("i", $equipment_id);
+                $stmt->execute();
 
-                try {
+                $equipment_result_check = $stmt->get_result();
 
-                    /* 1. Create borrowing */
-                    $sql = "INSERT INTO borrowings
-                            (
-                                student_id,
-                                issued_by,
-                                borrow_date,
-                                due_date,
-                                status
-                            )
-                            VALUES (?, ?, NOW(), ?, 'Borrowed')";
+                if ($equipment_result_check->num_rows !== 1) {
+                    $message = "Selected equipment is not available.";
+                } else {
+                    $equipment = $equipment_result_check->fetch_assoc();
 
-                    $stmt = $conn->prepare($sql);
+                    if ($quantity > $equipment["available_quantity"]) {
+                        $message = "Requested quantity is greater than available quantity.";
+                    } else {
+                        $conn->begin_transaction();
 
-                    $stmt->bind_param(
-                        "iis",
-                        $student_id,
-                        $_SESSION["user_id"],
-                        $due_date
-                    );
+                        try {
+                            /* 1. Create borrowing */
+                            $sql = "INSERT INTO borrowings
+                                    (
+                                        student_id,
+                                        issued_by,
+                                        borrow_date,
+                                        due_date,
+                                        status
+                                    )
+                                    VALUES (?, ?, NOW(), ?, 'Active')";
 
-                    $stmt->execute();
+                            $stmt = $conn->prepare($sql);
 
-                    $borrowing_id = $conn->insert_id;
+                            $stmt->bind_param(
+                                "iis",
+                                $student_id,
+                                $_SESSION["user_id"],
+                                $due_date
+                            );
 
-                    /* 2. Create borrowing detail */
-                    $sql = "INSERT INTO borrowing_details
-                            (
-                                borrowing_id,
-                                equipment_id,
-                                quantity_borrowed,
-                                quantity_returned,
-                                item_status,
-                                condition_borrowed
-                            )
-                            VALUES (?, ?, ?, 0, 'Borrowed', ?)";
+                            $stmt->execute();
 
-                    $stmt = $conn->prepare($sql);
+                            $borrowing_id = $conn->insert_id;
 
-                    $stmt->bind_param(
-                        "iiis",
-                        $borrowing_id,
-                        $equipment_id,
-                        $quantity,
-                        $condition_borrowed
-                    );
+                            /* 2. Create borrowing detail */
+                            $sql = "INSERT INTO borrowing_details
+                                    (
+                                        borrowing_id,
+                                        equipment_id,
+                                        quantity_borrowed,
+                                        quantity_returned,
+                                        item_status,
+                                        condition_borrowed
+                                    )
+                                    VALUES (?, ?, ?, 0, 'Borrowed', ?)";
 
-                    $stmt->execute();
+                            $stmt = $conn->prepare($sql);
 
-                    /* 3. Reduce available quantity */
-                    $sql = "UPDATE equipment
-                            SET available_quantity =
-                                available_quantity - ?
-                            WHERE equipment_id = ?";
+                            $stmt->bind_param(
+                                "iiis",
+                                $borrowing_id,
+                                $equipment_id,
+                                $quantity,
+                                $condition_borrowed
+                            );
 
-                    $stmt = $conn->prepare($sql);
+                            $stmt->execute();
 
-                    $stmt->bind_param(
-                        "ii",
-                        $quantity,
-                        $equipment_id
-                    );
+                            /* 3. Reduce available quantity */
+                            $sql = "UPDATE equipment
+                                    SET available_quantity =
+                                        available_quantity - ?
+                                    WHERE equipment_id = ?";
 
-                    $stmt->execute();
+                            $stmt = $conn->prepare($sql);
 
-                    $conn->commit();
+                            $stmt->bind_param(
+                                "ii",
+                                $quantity,
+                                $equipment_id
+                            );
 
-                    header(
-                        "Location: borrowing_success.php?id="
-                        . $borrowing_id
-                    );
-                    exit;
+                            $stmt->execute();
 
-                } catch (Exception $e) {
+                            $conn->commit();
 
-                    $conn->rollback();
-
-                    $message = "Borrowing could not be completed.";
+                            header(
+                                "Location: borrowing_success.php?id="
+                                . $borrowing_id
+                            );
+                            exit;
+                        } catch (Exception $e) {
+                            $conn->rollback();
+                            $message = "Borrowing could not be completed.";
+                        }
+                    }
                 }
             }
         }
     }
 }
+
 ?>
 
 <!DOCTYPE html>

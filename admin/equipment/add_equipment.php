@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once "../../config/csrf.php";
 require_once "../../config/db.php";
 
 if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "admin") {
@@ -17,50 +18,69 @@ $categories = $conn->query(
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-    $equipment_name = trim($_POST["equipment_name"]);
-    $category_id = (int) $_POST["category_id"];
-    $total_quantity = (int) $_POST["total_quantity"];
-    $condition_status = trim($_POST["condition_status"]);
-    $status = $_POST["status"];
-
-    if (
-        $equipment_name === "" ||
-        $category_id <= 0 ||
-        $total_quantity < 0
-    ) {
-        $message = "Please enter valid equipment details.";
+    if (!verify_csrf_token()) {
+        $message = "Invalid or expired request. Please try again.";
     } else {
+        $equipment_name = trim($_POST["equipment_name"] ?? "");
+        $category_id = (int) ($_POST["category_id"] ?? 0);
+        $total_quantity = (int) ($_POST["total_quantity"] ?? 0);
+        $condition_status = trim($_POST["condition_status"] ?? "");
+        $status = trim($_POST["status"] ?? "");
 
-        $available_quantity = $total_quantity;
-
-        $sql = "INSERT INTO equipment
-                (
-                    category_id,
-                    equipment_name,
-                    total_quantity,
-                    available_quantity,
-                    condition_status,
-                    status
-                )
-                VALUES (?, ?, ?, ?, ?, ?)";
-
-        $stmt = $conn->prepare($sql);
-
-        $stmt->bind_param(
-            "isiiss",
-            $category_id,
-            $equipment_name,
-            $total_quantity,
-            $available_quantity,
-            $condition_status,
-            $status
-        );
-
-        if ($stmt->execute()) {
-            header("Location: equipment.php");
-            exit;
+        if (
+            $equipment_name === "" ||
+            $category_id <= 0 ||
+            $total_quantity <= 0
+        ) {
+            $message = "Please enter valid equipment details.";
+        } elseif (strlen($equipment_name) < 2) {
+            $message = "Equipment name must be at least 2 characters long.";
+        } elseif (!in_array($condition_status, ["Good", "Fair", "Poor"], true)) {
+            $message = "Please select a valid condition status.";
+        } elseif (!in_array($status, ["Available", "Unavailable"], true)) {
+            $message = "Please select a valid equipment status.";
         } else {
-            $message = "Could not add equipment.";
+            $duplicateSql = "SELECT equipment_id FROM equipment WHERE LOWER(TRIM(equipment_name)) = LOWER(?) LIMIT 1";
+            $duplicateStmt = $conn->prepare($duplicateSql);
+            $duplicateStmt->bind_param("s", $equipment_name);
+            $duplicateStmt->execute();
+            $duplicateResult = $duplicateStmt->get_result();
+
+            if ($duplicateResult->num_rows > 0) {
+                $message = "This equipment already exists in the system.";
+            } else {
+                $available_quantity = $total_quantity;
+
+                $sql = "INSERT INTO equipment
+                        (
+                            category_id,
+                            equipment_name,
+                            total_quantity,
+                            available_quantity,
+                            condition_status,
+                            status
+                        )
+                        VALUES (?, ?, ?, ?, ?, ?)";
+
+                $stmt = $conn->prepare($sql);
+
+                $stmt->bind_param(
+                    "isiiss",
+                    $category_id,
+                    $equipment_name,
+                    $total_quantity,
+                    $available_quantity,
+                    $condition_status,
+                    $status
+                );
+
+                if ($stmt->execute()) {
+                    header("Location: equipment.php");
+                    exit;
+                } else {
+                    $message = "Could not add equipment.";
+                }
+            }
         }
     }
 }
@@ -480,6 +500,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <?php } ?>
 
             <form method="POST">
+                <?= csrf_field() ?>
                 <div class="form-group">
                     <label for="equipment_name">Equipment Name <span>*</span></label>
                     <input 

@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once "../config/csrf.php";
 require_once "../config/db.php";
 
 if (
@@ -591,6 +592,7 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
                 </div>
 
                 <form method="POST">
+                    <?= csrf_field() ?>
                     <input type="hidden" name="borrowing_id" value="<?php echo $borrowing_id; ?>">
 
                     <div class="table-responsive">
@@ -692,6 +694,10 @@ if ($_SERVER["REQUEST_METHOD"] === "GET") {
 */
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+
+    if (!verify_csrf_token()) {
+        die("Invalid or expired request. Please try again.");
+    }
 
     $return_qty = $_POST["return_qty"] ?? [];
     $item_status = $_POST["item_status"] ?? [];

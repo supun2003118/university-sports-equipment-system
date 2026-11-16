@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once(__DIR__ . '/../../config/csrf.php');
 require_once(__DIR__ . '/../../config/db.php');
 
 if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] !== "admin" && $_SESSION["role"] !== "counter_staff")) {
@@ -12,33 +13,54 @@ $message = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-    $registration_no = trim($_POST["registration_no"]);
-    $student_name = trim($_POST["student_name"]);
-    $faculty = trim($_POST["faculty"]);
-    $contact_no = trim($_POST["contact_no"]);
-
-    if ($registration_no === "" || $student_name === "" || $faculty === "") {
-        $message = "Please fill all required fields.";
+    if (!verify_csrf_token()) {
+        $message = "Invalid or expired request. Please try again.";
     } else {
+        $registration_no = trim($_POST["registration_no"] ?? "");
+        $student_name = trim($_POST["student_name"] ?? "");
+        $faculty = trim($_POST["faculty"] ?? "");
+        $contact_no = trim($_POST["contact_no"] ?? "");
 
-        $sql = "INSERT INTO students
-                (registration_no, student_name, faculty, contact_no)
-                VALUES (?, ?, ?, ?)";
-
-        $stmt = $conn->prepare($sql);
-        $stmt->bind_param(
-            "ssss",
-            $registration_no,
-            $student_name,
-            $faculty,
-            $contact_no
-        );
-
-        if ($stmt->execute()) {
-            header("Location: students.php");
-            exit;
+        if ($registration_no === "" || $student_name === "" || $faculty === "") {
+            $message = "Please fill all required fields.";
+        } elseif (!preg_match('/^[A-Za-z0-9\/\-_ .]+$/', $registration_no) || strlen($registration_no) < 4) {
+            $message = "Registration number is invalid. Use letters, numbers, /, -, or underscores.";
+        } elseif (strlen($student_name) < 2) {
+            $message = "Student name must be at least 2 characters long.";
+        } elseif (strlen($faculty) < 2) {
+            $message = "Faculty name must be at least 2 characters long.";
+        } elseif ($contact_no !== "" && !preg_match('/^\+?[0-9\s-]{7,20}$/', $contact_no)) {
+            $message = "Contact number is invalid. Please enter a valid phone number.";
         } else {
-            $message = "Registration number already exists or an error occurred.";
+            $duplicateSql = "SELECT student_id FROM students WHERE registration_no = ? LIMIT 1";
+            $duplicateStmt = $conn->prepare($duplicateSql);
+            $duplicateStmt->bind_param("s", $registration_no);
+            $duplicateStmt->execute();
+            $duplicateResult = $duplicateStmt->get_result();
+
+            if ($duplicateResult->num_rows > 0) {
+                $message = "A student with this registration number already exists.";
+            } else {
+                $sql = "INSERT INTO students
+                        (registration_no, student_name, faculty, contact_no)
+                        VALUES (?, ?, ?, ?)";
+
+                $stmt = $conn->prepare($sql);
+                $stmt->bind_param(
+                    "ssss",
+                    $registration_no,
+                    $student_name,
+                    $faculty,
+                    $contact_no
+                );
+
+                if ($stmt->execute()) {
+                    header("Location: students.php");
+                    exit;
+                } else {
+                    $message = "Unable to save student record. Please try again.";
+                }
+            }
         }
     }
 }
@@ -447,8 +469,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 </div>
             <?php } ?>
 
-            <form method="POST">
-                <div class="form-group">
+            <form method="POST">                <?= csrf_field() ?>                <div class="form-group">
                     <label for="registration_no">Registration Number <span>*</span></label>
                     <input
                         type="text"
