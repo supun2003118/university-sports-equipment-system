@@ -12,7 +12,8 @@ if (
 }
 
 $full_name = htmlspecialchars($_SESSION["full_name"] ?? "Staff Member");
-$student = null;
+$students = [];
+$search_term = "";
 $message = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -20,12 +21,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if (!verify_csrf_token()) {
         $message = "Invalid or expired request. Please try again.";
     } else {
-        $registration_no = trim($_POST["registration_no"]);
+        $search_term = trim($_POST["registration_no"] ?? "");
 
-        if ($registration_no === "") {
-            $message = "Please enter a registration number.";
+        if ($search_term === "") {
+            $message = "Please enter a student ID, registration number, name, faculty, or contact number.";
+        } elseif (strlen($search_term) > 100) {
+            $message = "Search text must be 100 characters or fewer.";
         } else {
-
             $sql = "SELECT
                         student_id,
                         registration_no,
@@ -33,19 +35,36 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         faculty,
                         contact_no
                     FROM students
-                    WHERE registration_no = ?
-                    LIMIT 1";
+                    WHERE CAST(student_id AS CHAR) LIKE ?
+                       OR registration_no LIKE ?
+                       OR student_name LIKE ?
+                       OR faculty LIKE ?
+                       OR contact_no LIKE ?
+                    ORDER BY student_name ASC
+                    LIMIT 50";
 
-            $stmt = $conn->prepare($sql);
-            $stmt->bind_param("s", $registration_no);
-            $stmt->execute();
+            try {
+                $stmt = $conn->prepare($sql);
+                $search_pattern = "%" . $search_term . "%";
+                $stmt->bind_param(
+                    "sssss",
+                    $search_pattern,
+                    $search_pattern,
+                    $search_pattern,
+                    $search_pattern,
+                    $search_pattern
+                );
+                $stmt->execute();
+                $result = $stmt->get_result();
+                $students = $result->fetch_all(MYSQLI_ASSOC);
+                $stmt->close();
 
-            $result = $stmt->get_result();
-
-            if ($result->num_rows === 1) {
-                $student = $result->fetch_assoc();
-            } else {
-                $message = "Student not found.";
+                if (!$students) {
+                    $message = "No students matched your search.";
+                }
+            } catch (mysqli_sql_exception $exception) {
+                error_log("Student search failed: " . $exception->getMessage());
+                $message = "Unable to search students right now. Please try again.";
             }
         }
     }
@@ -464,17 +483,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <section class="panel">
             <div class="panel-header">
                 <h3>Student Search Form</h3>
-                <p>Enter the student registration number below to check profile details.</p>
+                <p>Search by student ID, registration number, name, faculty, or contact number.</p>
             </div>
 
             <form method="POST">
+                <?php echo csrf_field(); ?>
                 <div class="form-group">
-                    <label for="registration_no">Registration Number</label>
+                    <label for="registration_no">Student Details</label>
                     <input
                         type="text"
                         id="registration_no"
                         name="registration_no"
-                        placeholder="e.g. ST/2024/001"
+                        placeholder="ID, registration number, name, faculty, or contact"
+                        maxlength="100"
+                        value="<?php echo htmlspecialchars($search_term, ENT_QUOTES, 'UTF-8'); ?>"
                         required
                     >
                 </div>
@@ -490,33 +512,33 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 </div>
             <?php } ?>
 
-            <?php if ($student) { ?>
+            <?php foreach ($students as $student) { ?>
                 <div class="student-card">
-                    <h2><?php echo htmlspecialchars($student["student_name"]); ?></h2>
+                    <h2><?php echo htmlspecialchars($student["student_name"], ENT_QUOTES, 'UTF-8'); ?></h2>
 
                     <div class="detail-row">
                         <strong>Student ID:</strong>
-                        <span><?php echo $student["student_id"]; ?></span>
+                        <span><?php echo (int) $student["student_id"]; ?></span>
                     </div>
 
                     <div class="detail-row">
                         <strong>Registration No:</strong>
-                        <span><?php echo htmlspecialchars($student["registration_no"]); ?></span>
+                        <span><?php echo htmlspecialchars($student["registration_no"], ENT_QUOTES, 'UTF-8'); ?></span>
                     </div>
 
                     <div class="detail-row">
                         <strong>Faculty:</strong>
-                        <span><?php echo htmlspecialchars($student["faculty"]); ?></span>
+                        <span><?php echo htmlspecialchars($student["faculty"], ENT_QUOTES, 'UTF-8'); ?></span>
                     </div>
 
                     <div class="detail-row">
                         <strong>Contact No:</strong>
-                        <span><?php echo htmlspecialchars($student["contact_no"]); ?></span>
+                        <span><?php echo htmlspecialchars($student["contact_no"] ?? '', ENT_QUOTES, 'UTF-8'); ?></span>
                     </div>
 
                     <a
                         class="btn borrow-btn"
-                        href="../../staff/create_borrowing.php?student_id=<?php echo $student["student_id"]; ?>"
+                        href="../../staff/create_borrowing.php?student_id=<?php echo (int) $student["student_id"]; ?>"
                     >
                         <span>📦</span> Borrow Equipment
                     </a>
